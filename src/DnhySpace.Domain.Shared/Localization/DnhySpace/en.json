@@ -1,0 +1,20 @@
+{
+  "culture": "en",
+  "texts": {
+    "AppName": "dnhy-space",
+    "Menu:Home": "Home",
+    "Welcome": "Welcome",
+    "LongWelcomeMessage": "Welcome to dnhy-space.",
+    "Permission:DnhySpace": "Personal Space",
+    "Permission:Owner": "Site Owner",
+    "DnhySpace:010001": "The content does not exist or has been deleted.",
+    "DnhySpace:010002": "The content is not public.",
+    "DnhySpace:010003": "End time must be later than start time.",
+    "DnhySpace:010004": "Only png, jpg, jpeg, webp and gif images are allowed.",
+    "DnhySpace:010005": "The image size cannot exceed 5MB.",
+    "DnhySpace:010006": "The comment does not exist or has been deleted.",
+    "DnhySpace:010007": "You can only delete your own comments.",
+    "DnhySpace:010008": "Visitor identity is missing. Please sign in again.",
+    "DnhySpace:010009": "Diary entries require a title."
+  }
+}

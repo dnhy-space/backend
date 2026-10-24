@@ -1,0 +1,6 @@
+**/bin/
+**/obj/
+**/Logs/
+**/blobs/
+**/.vs/
+**/node_modules/

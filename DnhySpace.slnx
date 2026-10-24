@@ -1,0 +1,35 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DnhySpace.Application.Contracts/DnhySpace.Application.Contracts.csproj" />
+    <Project Path="src/DnhySpace.Application/DnhySpace.Application.csproj" />
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    <Project Path="src/DnhySpace.DbMigrator/DnhySpace.DbMigrator.csproj" />
+    <Project Path="src/DnhySpace.Domain.Shared/DnhySpace.Domain.Shared.csproj" />
+    <Project Path="src/DnhySpace.Domain/DnhySpace.Domain.csproj" />
+    <Project Path="src/DnhySpace.EntityFrameworkCore/DnhySpace.EntityFrameworkCore.csproj" />
+    <Project Path="src/DnhySpace.HttpApi.Client/DnhySpace.HttpApi.Client.csproj" />
+    
+    <Project Path="src/DnhySpace.HttpApi.Host/DnhySpace.HttpApi.Host.csproj" />
+    <Project Path="src/DnhySpace.HttpApi/DnhySpace.HttpApi.csproj" />
+    
+    
+    
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/DnhySpace.Application.Tests/DnhySpace.Application.Tests.csproj" />
+    <Project Path="test/DnhySpace.Domain.Tests/DnhySpace.Domain.Tests.csproj" />
+    <Project Path="test/DnhySpace.EntityFrameworkCore.Tests/DnhySpace.EntityFrameworkCore.Tests.csproj" />
+    <Project Path="test/DnhySpace.HttpApi.Client.ConsoleTestApp/DnhySpace.HttpApi.Client.ConsoleTestApp.csproj" />
+    
+    <Project Path="test/DnhySpace.TestBase/DnhySpace.TestBase.csproj" />
+    
+  </Folder>
+</Solution>

@@ -1,0 +1,20 @@
+{
+  "culture": "zh-Hans",
+  "texts": {
+    "AppName": "dnhy-space",
+    "Menu:Home": "首页",
+    "Welcome": "欢迎",
+    "LongWelcomeMessage": "欢迎来到 dnhy-space。",
+    "Permission:DnhySpace": "个人空间",
+    "Permission:Owner": "站点所有者",
+    "DnhySpace:010001": "内容不存在或已被删除。",
+    "DnhySpace:010002": "该内容未公开。",
+    "DnhySpace:010003": "结束时间必须晚于开始时间。",
+    "DnhySpace:010004": "仅支持 png、jpg、jpeg、webp、gif 图片。",
+    "DnhySpace:010005": "图片大小不能超过 5MB。",
+    "DnhySpace:010006": "评论不存在或已被删除。",
+    "DnhySpace:010007": "只能删除自己的评论。",
+    "DnhySpace:010008": "访客身份信息缺失，请重新登录。",
+    "DnhySpace:010009": "日记必须填写标题。"
+  }
+}
