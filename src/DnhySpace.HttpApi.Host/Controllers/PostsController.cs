@@ -37,6 +37,13 @@ public class PostsController : AbpControllerBase
         return _postAppService.GetPublicAsync(id);
     }
 
+    [HttpGet("public/version")]
+    [AllowAnonymous]
+    public Task<PostVersionDto> GetPublicVersionAsync()
+    {
+        return _postAppService.GetPublicVersionAsync();
+    }
+
     [HttpGet]
     [Authorize(DnhySpacePermissions.Owner, AuthenticationSchemes = AdminAuthConstants.Scheme)]
     public Task<PagedResultDto<PostListItemDto>> GetListAsync([FromQuery] GetAdminPostsInput input)
@@ -84,5 +91,19 @@ public class PostsController : AbpControllerBase
     public Task<PostDto> HideAsync(Guid id)
     {
         return _postAppService.HideAsync(id);
+    }
+
+    [HttpPost("{id:guid}/archive")]
+    [Authorize(DnhySpacePermissions.Owner, AuthenticationSchemes = AdminAuthConstants.Scheme)]
+    public Task<PostDto> ArchiveAsync(Guid id)
+    {
+        return _postAppService.ArchiveAsync(id);
+    }
+
+    [HttpPost("{id:guid}/unarchive")]
+    [Authorize(DnhySpacePermissions.Owner, AuthenticationSchemes = AdminAuthConstants.Scheme)]
+    public Task<PostDto> UnarchiveAsync(Guid id)
+    {
+        return _postAppService.UnarchiveAsync(id);
     }
 }

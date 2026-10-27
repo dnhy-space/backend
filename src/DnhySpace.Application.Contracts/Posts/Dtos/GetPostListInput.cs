@@ -20,4 +20,6 @@ public class GetAdminPostsInput : PagedResultRequestDto
     public PostType? Type { get; set; }
 
     public PostVisibility? Visibility { get; set; }
+
+    public bool? IsArchived { get; set; }
 }

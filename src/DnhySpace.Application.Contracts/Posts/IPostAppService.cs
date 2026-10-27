@@ -19,6 +19,10 @@ public interface IPostAppService : IApplicationService
     [AllowAnonymous]
     Task<PostDto> GetPublicAsync(Guid id);
 
+    [HttpGet("public/version")]
+    [AllowAnonymous]
+    Task<PostVersionDto> GetPublicVersionAsync();
+
     [HttpGet]
     [Authorize(DnhySpacePermissions.Owner)]
     Task<PagedResultDto<PostListItemDto>> GetListAsync(GetAdminPostsInput input);
@@ -46,4 +50,12 @@ public interface IPostAppService : IApplicationService
     [HttpPost("{id}/hide")]
     [Authorize(DnhySpacePermissions.Owner)]
     Task<PostDto> HideAsync(Guid id);
+
+    [HttpPost("{id}/archive")]
+    [Authorize(DnhySpacePermissions.Owner)]
+    Task<PostDto> ArchiveAsync(Guid id);
+
+    [HttpPost("{id}/unarchive")]
+    [Authorize(DnhySpacePermissions.Owner)]
+    Task<PostDto> UnarchiveAsync(Guid id);
 }

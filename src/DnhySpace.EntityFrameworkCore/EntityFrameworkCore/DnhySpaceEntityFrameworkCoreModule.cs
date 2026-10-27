@@ -1,5 +1,6 @@
 ﻿using System;
 using DnhySpace.Comments;
+using DnhySpace.Deadlines;
 using DnhySpace.EntityFrameworkCore.Repositories;
 using DnhySpace.Posts;
 using DnhySpace.Schedules;
@@ -53,6 +54,7 @@ public class DnhySpaceEntityFrameworkCoreModule : AbpModule
             options.AddRepository<PostLike, EfCorePostLikeRepository>();
             options.AddRepository<Comment, EfCoreCommentRepository>();
             options.AddRepository<ScheduleItem, EfCoreScheduleItemRepository>();
+            options.AddRepository<Deadline, EfCoreDeadlineRepository>();
         });
 
         Configure<AbpDbContextOptions>(options =>

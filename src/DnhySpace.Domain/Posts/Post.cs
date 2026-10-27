@@ -26,6 +26,9 @@ public class Post : FullAuditedAggregateRoot<Guid>, IMultiTenant
     /// <summary>该内容在时间线上的时间点（UTC）。</summary>
     public DateTime OccurredAt { get; private set; }
 
+    /// <summary>归档后不在前台展示，仅后台可见。</summary>
+    public bool IsArchived { get; private set; }
+
     protected Post()
     {
     }
@@ -87,6 +90,18 @@ public class Post : FullAuditedAggregateRoot<Guid>, IMultiTenant
     public Post Publish() => SetVisibility(PostVisibility.Public);
 
     public Post Hide() => SetVisibility(PostVisibility.Private);
+
+    public Post Archive()
+    {
+        IsArchived = true;
+        return this;
+    }
+
+    public Post Unarchive()
+    {
+        IsArchived = false;
+        return this;
+    }
 
     private static string BuildSummary(string content)
     {

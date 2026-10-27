@@ -16,6 +16,8 @@ public class PostListItemDto
 
     public PostVisibility Visibility { get; set; }
 
+    public bool IsArchived { get; set; }
+
     public DateTime OccurredAt { get; set; }
 
     public DateTime CreationTime { get; set; }
@@ -47,4 +49,12 @@ public class CreateUpdatePostDto
 
     /// <summary>为空时使用当前时间。</summary>
     public DateTime? OccurredAt { get; set; }
+}
+
+/// <summary>
+/// 供前台轮询的轻量版本号，任意增删改都会改变它。
+/// </summary>
+public class PostVersionDto
+{
+    public string Version { get; set; } = "0";
 }

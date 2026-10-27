@@ -30,16 +30,21 @@ public interface IPostRepository : IRepository<Post, Guid>
         string? filter = null,
         PostType? type = null,
         PostVisibility? visibility = null,
+        bool? isArchived = null,
         CancellationToken cancellationToken = default);
 
     Task<long> GetAdminCountAsync(
         string? filter = null,
         PostType? type = null,
         PostVisibility? visibility = null,
+        bool? isArchived = null,
         CancellationToken cancellationToken = default);
 
     Task<long> GetCountAsync(
         PostType? type,
         DateTime? from = null,
         CancellationToken cancellationToken = default);
+
+    /// <summary>最近一次变更时间（含已软删除的记录）。</summary>
+    Task<DateTime?> GetLastChangedAtAsync(CancellationToken cancellationToken = default);
 }

@@ -56,14 +56,25 @@ public class PostAppService : DnhySpaceAppService, IPostAppService
         return await MapToDtoAsync(post);
     }
 
+    [AllowAnonymous]
+    public async Task<PostVersionDto> GetPublicVersionAsync()
+    {
+        var lastChangedAt = await _postRepository.GetLastChangedAtAsync();
+
+        return new PostVersionDto
+        {
+            Version = lastChangedAt?.Ticks.ToString() ?? "0"
+        };
+    }
+
     [Authorize(DnhySpacePermissions.Owner)]
     public async Task<PagedResultDto<PostListItemDto>> GetListAsync(GetAdminPostsInput input)
     {
         var maxResultCount = NormalizePageSize(input.MaxResultCount, 20);
         var skipCount = Math.Max(input.SkipCount, 0);
 
-        var totalCount = await _postRepository.GetAdminCountAsync(input.Filter, input.Type, input.Visibility);
-        var posts = await _postRepository.GetAdminListAsync(skipCount, maxResultCount, input.Filter, input.Type, input.Visibility);
+        var totalCount = await _postRepository.GetAdminCountAsync(input.Filter, input.Type, input.Visibility, input.IsArchived);
+        var posts = await _postRepository.GetAdminListAsync(skipCount, maxResultCount, input.Filter, input.Type, input.Visibility, input.IsArchived);
 
         var items = await MapListAsync(posts);
         return new PagedResultDto<PostListItemDto>(totalCount, items);
@@ -134,6 +145,24 @@ public class PostAppService : DnhySpaceAppService, IPostAppService
         return await MapToDtoAsync(post);
     }
 
+    [Authorize(DnhySpacePermissions.Owner)]
+    public async Task<PostDto> ArchiveAsync(Guid id)
+    {
+        var post = await _postRepository.GetAsync(id);
+        post.Archive();
+        await _postRepository.UpdateAsync(post, autoSave: true);
+        return await MapToDtoAsync(post);
+    }
+
+    [Authorize(DnhySpacePermissions.Owner)]
+    public async Task<PostDto> UnarchiveAsync(Guid id)
+    {
+        var post = await _postRepository.GetAsync(id);
+        post.Unarchive();
+        await _postRepository.UpdateAsync(post, autoSave: true);
+        return await MapToDtoAsync(post);
+    }
+
     private static void ValidateTitle(Post post)
     {
         if (post.Type == PostType.Diary && post.Title.IsNullOrWhiteSpace())
@@ -184,6 +213,7 @@ public class PostAppService : DnhySpaceAppService, IPostAppService
             Title = post.Title,
             Summary = post.Summary,
             Visibility = post.Visibility,
+            IsArchived = post.IsArchived,
             OccurredAt = post.OccurredAt,
             CreationTime = post.CreationTime,
             LikeCount = likeCounts.GetValueOrDefault(post.Id),
@@ -205,6 +235,7 @@ public class PostAppService : DnhySpaceAppService, IPostAppService
             Summary = post.Summary,
             Content = post.Content,
             Visibility = post.Visibility,
+            IsArchived = post.IsArchived,
             OccurredAt = post.OccurredAt,
             CreationTime = post.CreationTime,
             LikeCount = likeCount,

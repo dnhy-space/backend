@@ -1,4 +1,5 @@
 using DnhySpace.Comments;
+using DnhySpace.Deadlines;
 using DnhySpace.Posts;
 using DnhySpace.Schedules;
 using Microsoft.EntityFrameworkCore;
@@ -23,7 +24,7 @@ public class PostConfiguration : IEntityTypeConfiguration<Post>
 
         builder.Property(x => x.Content).IsRequired();
 
-        builder.HasIndex(x => new { x.Visibility, x.OccurredAt });
+        builder.HasIndex(x => new { x.IsArchived, x.Visibility, x.OccurredAt });
         builder.HasIndex(x => new { x.Type, x.OccurredAt });
     }
 }
@@ -69,5 +70,21 @@ public class ScheduleItemConfiguration : IEntityTypeConfiguration<ScheduleItem>
 
         builder.HasIndex(x => x.StartTime);
         builder.HasIndex(x => new { x.IsCompleted, x.StartTime });
+    }
+}
+
+public class DeadlineConfiguration : IEntityTypeConfiguration<Deadline>
+{
+    public void Configure(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<Deadline> builder)
+    {
+        builder.ToTable(DnhySpaceConsts.DbTablePrefix + "Deadlines", DnhySpaceConsts.DbSchema);
+        builder.ConfigureByConvention();
+
+        builder.Property(x => x.ProjectName).HasMaxLength(DeadlineConsts.MaxProjectNameLength).IsRequired();
+        builder.Property(x => x.Description).HasMaxLength(DeadlineConsts.MaxDescriptionLength);
+        builder.Property(x => x.AccentColor).HasMaxLength(DeadlineConsts.MaxAccentColorLength);
+
+        builder.HasIndex(x => new { x.SortOrder, x.DueDate });
+        builder.HasIndex(x => x.DueDate);
     }
 }

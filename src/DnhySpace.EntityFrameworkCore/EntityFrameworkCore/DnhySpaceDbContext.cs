@@ -14,6 +14,7 @@ using Volo.Abp.SettingManagement.EntityFrameworkCore;
 using Volo.Abp.TenantManagement;
 using Volo.Abp.TenantManagement.EntityFrameworkCore;
 using DnhySpace.Comments;
+using DnhySpace.Deadlines;
 using DnhySpace.EntityFrameworkCore.Configurations;
 using DnhySpace.Posts;
 using DnhySpace.Schedules;
@@ -33,6 +34,7 @@ public class DnhySpaceDbContext :
     public DbSet<PostLike> PostLikes { get; set; }
     public DbSet<Comment> Comments { get; set; }
     public DbSet<ScheduleItem> ScheduleItems { get; set; }
+    public DbSet<Deadline> Deadlines { get; set; }
 
     #region Entities from the modules
 
@@ -88,5 +90,6 @@ public class DnhySpaceDbContext :
         builder.ApplyConfiguration(new PostLikeConfiguration());
         builder.ApplyConfiguration(new CommentConfiguration());
         builder.ApplyConfiguration(new ScheduleItemConfiguration());
+        builder.ApplyConfiguration(new DeadlineConfiguration());
     }
 }

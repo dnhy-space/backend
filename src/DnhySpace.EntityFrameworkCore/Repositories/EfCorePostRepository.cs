@@ -51,7 +51,9 @@ public class EfCorePostRepository : EfCoreRepository<DnhySpaceDbContext, Post, G
         var query = await GetQueryableAsync();
         return await query
             .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Id == id && x.Visibility == PostVisibility.Public, cancellationToken);
+            .FirstOrDefaultAsync(
+                x => x.Id == id && x.Visibility == PostVisibility.Public && !x.IsArchived,
+                cancellationToken);
     }
 
     public async Task<List<Post>> GetAdminListAsync(
@@ -60,9 +62,10 @@ public class EfCorePostRepository : EfCoreRepository<DnhySpaceDbContext, Post, G
         string? filter = null,
         PostType? type = null,
         PostVisibility? visibility = null,
+        bool? isArchived = null,
         CancellationToken cancellationToken = default)
     {
-        var query = await GetAdminQueryAsync(filter, type, visibility, cancellationToken);
+        var query = await GetAdminQueryAsync(filter, type, visibility, isArchived, cancellationToken);
 
         return await query
             .OrderByDescending(x => x.OccurredAt)
@@ -76,9 +79,10 @@ public class EfCorePostRepository : EfCoreRepository<DnhySpaceDbContext, Post, G
         string? filter = null,
         PostType? type = null,
         PostVisibility? visibility = null,
+        bool? isArchived = null,
         CancellationToken cancellationToken = default)
     {
-        var query = await GetAdminQueryAsync(filter, type, visibility, cancellationToken);
+        var query = await GetAdminQueryAsync(filter, type, visibility, isArchived, cancellationToken);
         return await query.LongCountAsync(cancellationToken);
     }
 
@@ -102,6 +106,15 @@ public class EfCorePostRepository : EfCoreRepository<DnhySpaceDbContext, Post, G
         return await query.LongCountAsync(cancellationToken);
     }
 
+    public async Task<DateTime?> GetLastChangedAtAsync(CancellationToken cancellationToken = default)
+    {
+        var query = (await GetQueryableAsync()).IgnoreQueryFilters();
+
+        return await query
+            .Select(x => (DateTime?)(x.DeletionTime ?? x.LastModificationTime ?? x.CreationTime))
+            .MaxAsync(cancellationToken);
+    }
+
     private async Task<IQueryable<Post>> GetPublicQueryAsync(
         PostType? type,
         DateTime? from,
@@ -110,7 +123,7 @@ public class EfCorePostRepository : EfCoreRepository<DnhySpaceDbContext, Post, G
     {
         var query = (await GetQueryableAsync())
             .AsNoTracking()
-            .Where(x => x.Visibility == PostVisibility.Public);
+            .Where(x => x.Visibility == PostVisibility.Public && !x.IsArchived);
 
         if (type.HasValue)
         {
@@ -134,6 +147,7 @@ public class EfCorePostRepository : EfCoreRepository<DnhySpaceDbContext, Post, G
         string? filter,
         PostType? type,
         PostVisibility? visibility,
+        bool? isArchived,
         CancellationToken cancellationToken)
     {
         var query = (await GetQueryableAsync()).AsNoTracking();
@@ -154,6 +168,11 @@ public class EfCorePostRepository : EfCoreRepository<DnhySpaceDbContext, Post, G
         if (visibility.HasValue)
         {
             query = query.Where(x => x.Visibility == visibility.Value);
+        }
+
+        if (isArchived.HasValue)
+        {
+            query = query.Where(x => x.IsArchived == isArchived.Value);
         }
 
         return query;
