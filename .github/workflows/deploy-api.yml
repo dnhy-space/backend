@@ -1,0 +1,40 @@
+name: deploy-api
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "docs/docker-compose.yml"
+      - ".github/workflows/deploy-api.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, linux, x64]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rebuild and restart api
+        run: |
+          set -euo pipefail
+          docker compose -f docs/docker-compose.yml --env-file /opt/dnhy-space/.env up -d --build api
+          docker image prune -f
+
+      - name: Health check
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/api/posts/public > /dev/null; then
+              echo "api healthy"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "api health check failed" >&2
+          docker compose -f docs/docker-compose.yml logs --tail=100 api
+          exit 1
