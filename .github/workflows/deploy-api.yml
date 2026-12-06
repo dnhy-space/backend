@@ -55,6 +55,24 @@ jobs:
           echo "unable to clone ${GITHUB_REPOSITORY}" >&2
           exit 1
 
+      - name: Ensure postgres image
+        run: |
+          set -euo pipefail
+          if docker image inspect postgres:17-alpine > /dev/null 2>&1; then
+            echo "postgres:17-alpine already present"
+            exit 0
+          fi
+          echo "docker.io is unreachable from this host, trying mirrors" >&2
+          for mirror in docker.m.daocloud.io docker.1ms.run docker.xuanyuan.me dockerproxy.net hub.rat.dev; do
+            if docker pull "${mirror}/library/postgres:17-alpine"; then
+              docker tag "${mirror}/library/postgres:17-alpine" postgres:17-alpine
+              docker rmi "${mirror}/library/postgres:17-alpine" > /dev/null 2>&1 || true
+              echo "obtained postgres:17-alpine via ${mirror}"
+              exit 0
+            fi
+          done
+          echo "could not obtain postgres:17-alpine from any mirror" >&2
+          exit 1
       - name: Check env file
         run: |
           test -f /opt/dnhy-space/.env || { echo "/opt/dnhy-space/.env not found" >&2; exit 1; }
