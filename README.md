@@ -77,6 +77,10 @@ self-hosted runner.
 Only port `8080` (API) needs to be reachable from the internet; PostgreSQL is bound to `127.0.0.1`.
 `VISITOR_JWT_SECRET` must be identical to the value configured on the frontend.
 
+`POSTGRES_IMAGE` overrides the PostgreSQL image reference. On hosts that cannot reach
+`docker.io`, point it at a mirror or a private registry, for example
+`registry.cn-hangzhou.aliyuncs.com/<namespace>/postgres:17-alpine`.
+
 ### Additional resources
 
 You can see the following resources to learn more about your solution and the ABP Framework:
