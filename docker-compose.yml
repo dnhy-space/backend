@@ -1,0 +1,80 @@
+name: dnhy-space
+
+# Backend + database deployment (frontend is hosted on Vercel).
+# Usage from the repository root:
+#   docker compose --env-file /opt/dnhy-space/.env up -d --build api
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: dnhy-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-DnhySpace}
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      # Bind to loopback only: the database must not be reachable from the internet.
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - dnhy_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-DnhySpace}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  migrator:
+    build:
+      context: .
+      dockerfile: Dockerfile.migrator
+    environment:
+      ConnectionStrings__Default: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-DnhySpace};User ID=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres};"
+      App__AdminEmail: ${ADMIN_EMAIL:-admin@dnhy-space.local}
+      App__AdminPassword: ${ADMIN_PASSWORD:-ChangeMe_123456}
+      StringEncryption__DefaultPassPhrase: ${STRING_ENCRYPTION_PASSPHRASE:-kLesTo3wUGpxpGpr}
+      OpenIddict__Applications__DnhySpace_Admin__RootUrl: ${ADMIN_PUBLIC_URL:-http://localhost:8081}
+      OpenIddict__Applications__DnhySpace_Swagger__RootUrl: ${API_PUBLIC_URL:-http://localhost:8080}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      TZ: ${TZ:-Asia/Shanghai}
+      ConnectionStrings__Default: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-DnhySpace};User ID=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres};"
+      App__SelfUrl: ${API_PUBLIC_URL:-http://localhost:8080}
+      App__CorsOrigins: ${WEB_PUBLIC_URL:-http://localhost:3000},${ADMIN_PUBLIC_URL:-http://localhost:8081}
+      App__RedirectAllowedUrls: ${WEB_PUBLIC_URL:-http://localhost:3000},${ADMIN_PUBLIC_URL:-http://localhost:8081}
+      AuthServer__Authority: ${API_PUBLIC_URL:-http://localhost:8080}
+      AuthServer__RequireHttpsMetadata: "false"
+      AuthServer__DisableTransportSecurityRequirement: "true"
+      OpenIddict__Applications__DnhySpace_Admin__RootUrl: ${ADMIN_PUBLIC_URL:-http://localhost:8081}
+      VisitorToken__Issuer: dnhy-space-web
+      VisitorToken__Audience: dnhy-space-api
+      VisitorToken__Secret: ${VISITOR_JWT_SECRET}
+      StringEncryption__DefaultPassPhrase: ${STRING_ENCRYPTION_PASSPHRASE:-kLesTo3wUGpxpGpr}
+      Timing__TimeZone: ${TZ:-Asia/Shanghai}
+    ports:
+      - "${API_PORT:-8080}:8080"
+    volumes:
+      - dnhy_blobs:/app/blobs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrator:
+        condition: service_completed_successfully
+
+volumes:
+  dnhy_pgdata:
+    name: dnhy_pgdata
+  dnhy_blobs:
+    name: dnhy_blobs

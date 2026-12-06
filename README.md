@@ -58,6 +58,25 @@ This is a layered monolith application that consists of the following applicatio
 
 Deploying an ABP application is not different than deploying any .NET or ASP.NET Core application. However, there are some topics that you should care about when you are deploying your applications. You can check ABP's [Deployment documentation](https://abp.io/docs/latest/deployment) before deploying your application.
 
+### Container deployment
+
+`docker-compose.yml` (repository root) starts PostgreSQL, runs the migrator once, then the API.
+`.github/workflows/deploy-api.yml` rebuilds and restarts the API on every push to `main` using a
+self-hosted runner.
+
+1. Copy `.env.example` outside the repository, e.g. `/opt/dnhy-space/.env`, and fill in the values.
+2. First start (or a manual redeploy):
+
+   ```bash
+   docker compose --env-file /opt/dnhy-space/.env up -d --build api
+   ```
+
+3. Push to `main`. The workflow rebuilds the image, recreates the containers and then polls
+   `http://127.0.0.1:8080/api/posts/public` until the API responds.
+
+Only port `8080` (API) needs to be reachable from the internet; PostgreSQL is bound to `127.0.0.1`.
+`VISITOR_JWT_SECRET` must be identical to the value configured on the frontend.
+
 ### Additional resources
 
 You can see the following resources to learn more about your solution and the ABP Framework:

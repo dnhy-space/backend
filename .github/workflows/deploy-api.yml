@@ -4,8 +4,10 @@ on:
   push:
     branches: [main]
     paths:
-      - "backend/**"
-      - "docs/docker-compose.yml"
+      - "src/**"
+      - "Dockerfile"
+      - "Dockerfile.migrator"
+      - "docker-compose.yml"
       - ".github/workflows/deploy-api.yml"
   workflow_dispatch:
 
@@ -19,22 +21,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check env file
+        run: |
+          test -f /opt/dnhy-space/.env || { echo "/opt/dnhy-space/.env 不存在，请先创建" >&2; exit 1; }
+
       - name: Rebuild and restart api
         run: |
           set -euo pipefail
-          docker compose -f docs/docker-compose.yml --env-file /opt/dnhy-space/.env up -d --build api
+          docker compose -f docker-compose.yml --env-file /opt/dnhy-space/.env up -d --build api
           docker image prune -f
 
       - name: Health check
         run: |
           set -euo pipefail
+          PORT=$(sed -n 's/^API_PORT=//p' /opt/dnhy-space/.env | tail -1)
+          PORT=${PORT:-8080}
           for i in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:8080/api/posts/public > /dev/null; then
+            if curl -fsS "http://127.0.0.1:${PORT}/api/posts/public" > /dev/null; then
               echo "api healthy"
               exit 0
             fi
             sleep 5
           done
           echo "api health check failed" >&2
-          docker compose -f docs/docker-compose.yml logs --tail=100 api
+          docker compose -f docker-compose.yml --env-file /opt/dnhy-space/.env logs --tail=100 api
           exit 1
