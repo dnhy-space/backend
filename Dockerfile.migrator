@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1
-
 # 一次性任务：建库、执行迁移、写入初始内容与管理员账号
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
