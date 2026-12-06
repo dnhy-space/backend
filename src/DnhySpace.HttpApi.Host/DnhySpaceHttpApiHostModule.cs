@@ -28,6 +28,7 @@ using Volo.Abp.Account;
 using Volo.Abp.Account.Web;
 using Volo.Abp.AspNetCore.MultiTenancy;
 using Volo.Abp.AspNetCore.Mvc;
+using Volo.Abp.AspNetCore.Mvc.Libs;
 using Volo.Abp.AspNetCore.Mvc.UI.Bundling;
 using Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared;
 using Volo.Abp.AspNetCore.Serilog;
@@ -97,6 +98,10 @@ public class DnhySpaceHttpApiHostModule : AbpModule
         ConfigureCors(context, configuration);
         ConfigureSwaggerServices(context, configuration);
         ConfigureBlobStoring(hostingEnvironment);
+
+        // 该 API 只服务于 Next.js 前台和 Vben 后台，不渲染 Razor 页面，
+        // 容器里也没有 abp install-libs 产出的 wwwroot/libs，因此关闭该检查。
+        Configure<AbpMvcLibsOptions>(options => options.CheckLibs = false);
 
         Configure<FormOptions>(options =>
         {
