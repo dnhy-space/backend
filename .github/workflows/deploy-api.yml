@@ -104,15 +104,30 @@ jobs:
         working-directory: repo
         run: |
           set -euo pipefail
-          PORT=$(sed -n 's/^API_PORT=//p' /opt/dnhy-space/.env | tail -1)
+          env_file=/opt/dnhy-space/.env
+          PORT=$(sed -n 's/^API_PORT=//p' "$env_file" | tail -1)
           PORT=${PORT:-8080}
+
+          errors=0
           for i in $(seq 1 30); do
-            if curl -fsS "http://127.0.0.1:${PORT}/api/posts/public" > /dev/null; then
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/api/posts/public" || true)
+            echo "attempt ${i}: http ${code}"
+            if [ "$code" = "200" ]; then
               echo "api healthy"
               exit 0
             fi
+            # 500 means the process is up but failing, so further waiting is pointless
+            if [ "$code" = "500" ]; then
+              errors=$((errors + 1))
+              if [ "$errors" -ge 3 ]; then
+                echo "api returns 500, aborting" >&2
+                break
+              fi
+            fi
             sleep 5
           done
+
           echo "api health check failed" >&2
-          docker compose -f docker-compose.yml --env-file /opt/dnhy-space/.env logs --tail=100 api
+          docker compose -f docker-compose.yml --env-file "$env_file" ps
+          docker compose -f docker-compose.yml --env-file "$env_file" logs --tail=200 api
           exit 1
