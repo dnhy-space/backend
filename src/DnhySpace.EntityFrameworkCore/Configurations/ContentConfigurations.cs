@@ -1,6 +1,7 @@
 using DnhySpace.Comments;
 using DnhySpace.Deadlines;
 using DnhySpace.Posts;
+using DnhySpace.Projects;
 using DnhySpace.Schedules;
 using Microsoft.EntityFrameworkCore;
 using Volo.Abp.EntityFrameworkCore.Modeling;
@@ -86,5 +87,20 @@ public class DeadlineConfiguration : IEntityTypeConfiguration<Deadline>
 
         builder.HasIndex(x => new { x.SortOrder, x.DueDate });
         builder.HasIndex(x => x.DueDate);
+    }
+}
+
+public class ProjectConfiguration : IEntityTypeConfiguration<Project>
+{
+    public void Configure(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<Project> builder)
+    {
+        builder.ToTable(DnhySpaceConsts.DbTablePrefix + "Projects", DnhySpaceConsts.DbSchema);
+        builder.ConfigureByConvention();
+
+        builder.Property(x => x.Name).HasMaxLength(ProjectConsts.MaxNameLength).IsRequired();
+        builder.Property(x => x.Url).HasMaxLength(ProjectConsts.MaxUrlLength).IsRequired();
+        builder.Property(x => x.AvatarUrl).HasMaxLength(ProjectConsts.MaxAvatarUrlLength);
+
+        builder.HasIndex(x => x.SortOrder);
     }
 }

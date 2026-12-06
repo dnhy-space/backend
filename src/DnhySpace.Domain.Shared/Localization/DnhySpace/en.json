@@ -15,6 +15,7 @@
     "DnhySpace:010006": "The comment does not exist or has been deleted.",
     "DnhySpace:010007": "You can only delete your own comments.",
     "DnhySpace:010008": "Visitor identity is missing. Please sign in again.",
-    "DnhySpace:010009": "Diary entries require a title."
+    "DnhySpace:010009": "Diary entries require a title.",
+    "DnhySpace:010012": "The project URL must be a valid http(s) link."
   }
 }

@@ -3,6 +3,7 @@ using DnhySpace.Comments;
 using DnhySpace.Deadlines;
 using DnhySpace.EntityFrameworkCore.Repositories;
 using DnhySpace.Posts;
+using DnhySpace.Projects;
 using DnhySpace.Schedules;
 using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.Uow;
@@ -55,6 +56,7 @@ public class DnhySpaceEntityFrameworkCoreModule : AbpModule
             options.AddRepository<Comment, EfCoreCommentRepository>();
             options.AddRepository<ScheduleItem, EfCoreScheduleItemRepository>();
             options.AddRepository<Deadline, EfCoreDeadlineRepository>();
+            options.AddRepository<Project, EfCoreProjectRepository>();
         });
 
         Configure<AbpDbContextOptions>(options =>

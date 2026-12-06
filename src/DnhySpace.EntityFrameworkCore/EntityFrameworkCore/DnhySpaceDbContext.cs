@@ -17,6 +17,7 @@ using DnhySpace.Comments;
 using DnhySpace.Deadlines;
 using DnhySpace.EntityFrameworkCore.Configurations;
 using DnhySpace.Posts;
+using DnhySpace.Projects;
 using DnhySpace.Schedules;
 
 namespace DnhySpace.EntityFrameworkCore;
@@ -35,6 +36,7 @@ public class DnhySpaceDbContext :
     public DbSet<Comment> Comments { get; set; }
     public DbSet<ScheduleItem> ScheduleItems { get; set; }
     public DbSet<Deadline> Deadlines { get; set; }
+    public DbSet<Project> Projects { get; set; }
 
     #region Entities from the modules
 
@@ -91,5 +93,6 @@ public class DnhySpaceDbContext :
         builder.ApplyConfiguration(new CommentConfiguration());
         builder.ApplyConfiguration(new ScheduleItemConfiguration());
         builder.ApplyConfiguration(new DeadlineConfiguration());
+        builder.ApplyConfiguration(new ProjectConfiguration());
     }
 }
