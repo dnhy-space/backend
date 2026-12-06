@@ -18,9 +18,8 @@ concurrency:
 jobs:
   deploy:
     runs-on: [self-hosted, linux, x64]
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-
       - name: Check docker access
         run: |
           docker info > /dev/null 2>&1 || {
@@ -29,17 +28,46 @@ jobs:
             exit 1
           }
 
+      - name: Checkout
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          # This server has an unstable route to github.com: small requests pass,
+          # long transfers get reset (GnuTLS recv error -110). Prefer HTTP/1.1 and
+          # retry the clone instead of failing the deployment on a transient error.
+          git config --global http.version HTTP/1.1
+          git config --global http.lowSpeedLimit 0
+          git config --global http.lowSpeedTime 999999
+
+          rm -rf repo
+          for attempt in $(seq 1 6); do
+            rm -rf repo
+            if git clone --depth 1 --branch "${GITHUB_REF_NAME}" \
+                 "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" repo; then
+              echo "cloned on attempt ${attempt}"
+              exit 0
+            fi
+            echo "clone attempt ${attempt} failed, retrying in 15s" >&2
+            sleep 15
+          done
+          echo "unable to clone ${GITHUB_REPOSITORY}" >&2
+          exit 1
+
       - name: Check env file
         run: |
-          test -f /opt/dnhy-space/.env || { echo "/opt/dnhy-space/.env 不存在，请先创建" >&2; exit 1; }
+          test -f /opt/dnhy-space/.env || { echo "/opt/dnhy-space/.env not found" >&2; exit 1; }
 
       - name: Rebuild and restart api
+        working-directory: repo
         run: |
           set -euo pipefail
           docker compose -f docker-compose.yml --env-file /opt/dnhy-space/.env up -d --build api
           docker image prune -f
 
       - name: Health check
+        working-directory: repo
         run: |
           set -euo pipefail
           PORT=$(sed -n 's/^API_PORT=//p' /opt/dnhy-space/.env | tail -1)
