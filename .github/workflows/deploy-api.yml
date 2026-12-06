@@ -18,7 +18,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: [self-hosted, linux, x64]
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - name: Check docker access
         run: |
@@ -88,9 +88,16 @@ jobs:
 
       - name: Rebuild and restart api
         working-directory: repo
+        env:
+          # Two concurrent dotnet publish runs thrash a small instance, so build
+          # the images one after another.
+          COMPOSE_PARALLEL_LIMIT: "1"
         run: |
           set -euo pipefail
-          docker compose -f docker-compose.yml --env-file /opt/dnhy-space/.env up -d --build api
+          env_file=/opt/dnhy-space/.env
+          docker compose -f docker-compose.yml --env-file "$env_file" build --progress plain api
+          docker compose -f docker-compose.yml --env-file "$env_file" build --progress plain migrator
+          docker compose -f docker-compose.yml --env-file "$env_file" up -d api
           docker image prune -f
 
       - name: Health check
