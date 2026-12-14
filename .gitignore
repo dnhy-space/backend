@@ -263,3 +263,4 @@ src/DnhySpace.Blazor.Server.Tiered/Logs/*
 
 # Use abp install-libs to restore.
 **/wwwroot/libs/*
+Logs/*
