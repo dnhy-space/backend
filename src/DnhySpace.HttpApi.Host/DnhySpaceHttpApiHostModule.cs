@@ -3,11 +3,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -161,6 +163,39 @@ public class DnhySpaceHttpApiHostModule : AbpModule
         {
             options.IsDynamicClaimsEnabled = true;
         });
+
+        // 后台 SPA 通过 Bearer 令牌调用 /api/**，未认证时不应重定向到 MVC 登录页
+        context.Services.ConfigureApplicationCookie(options =>
+        {
+            options.Events.OnRedirectToLogin = redirectContext =>
+            {
+                if (IsApiRequest(redirectContext.Request))
+                {
+                    redirectContext.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    return Task.CompletedTask;
+                }
+
+                redirectContext.Response.Redirect(redirectContext.RedirectUri);
+                return Task.CompletedTask;
+            };
+
+            options.Events.OnRedirectToAccessDenied = redirectContext =>
+            {
+                if (IsApiRequest(redirectContext.Request))
+                {
+                    redirectContext.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    return Task.CompletedTask;
+                }
+
+                redirectContext.Response.Redirect(redirectContext.RedirectUri);
+                return Task.CompletedTask;
+            };
+        });
+    }
+
+    private static bool IsApiRequest(HttpRequest request)
+    {
+        return request.Path.StartsWithSegments("/api");
     }
 
     private void ConfigureBundles()
@@ -263,7 +298,11 @@ public class DnhySpaceHttpApiHostModule : AbpModule
 
         if (!env.IsDevelopment())
         {
-            app.UseErrorPage();
+            // API 由 ABP 直接返回 401/403/500，不能交给错误页把状态码重定向成 302
+            app.UseWhen(
+                httpContext => !IsApiRequest(httpContext.Request),
+                branch => branch.UseErrorPage()
+            );
         }
 
         app.UseCorrelationId();
