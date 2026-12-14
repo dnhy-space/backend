@@ -15,7 +15,9 @@
     "DnhySpace:010006": "The comment does not exist or has been deleted.",
     "DnhySpace:010007": "You can only delete your own comments.",
     "DnhySpace:010008": "Visitor identity is missing. Please sign in again.",
-    "DnhySpace:010009": "Diary entries require a title.",
-    "DnhySpace:010012": "The project URL must be a valid http(s) link."
+    "DnhySpace:010009": "Notes and manuscripts require a title.",
+    "DnhySpace:010012": "The project URL must be a valid http(s) link.",
+    "DnhySpace:010013": "The selected column or category does not match the content type.",
+    "DnhySpace:010014": "Thoughts cannot belong to a column or category."
   }
 }

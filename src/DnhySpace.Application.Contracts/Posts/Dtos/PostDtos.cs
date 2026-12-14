@@ -10,6 +10,12 @@ public class PostListItemDto
 
     public PostType Type { get; set; }
 
+    public Guid? CollectionId { get; set; }
+
+    public string? CollectionName { get; set; }
+
+    public string? CollectionIcon { get; set; }
+
     public string Title { get; set; } = string.Empty;
 
     public string Summary { get; set; } = string.Empty;
@@ -37,6 +43,9 @@ public class PostDto : PostListItemDto
 public class CreateUpdatePostDto
 {
     public PostType Type { get; set; } = PostType.Thought;
+
+    /// <summary>手记填写专栏 ID，文稿填写分类 ID，随想留空。</summary>
+    public Guid? CollectionId { get; set; }
 
     [MaxLength(PostConsts.MaxTitleLength)]
     public string? Title { get; set; }

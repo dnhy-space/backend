@@ -6,7 +6,7 @@ using Volo.Abp.MultiTenancy;
 namespace DnhySpace.Comments;
 
 /// <summary>
-/// 访客在日记/随想下的评论。
+/// 访客在内容下的评论。
 /// </summary>
 public class Comment : FullAuditedAggregateRoot<Guid>, IMultiTenant
 {

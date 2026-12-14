@@ -5,7 +5,9 @@ namespace DnhySpace.Dashboard.Dtos;
 
 public class DashboardSummaryDto
 {
-    public long DiaryCountThisMonth { get; set; }
+    public long NoteCountThisMonth { get; set; }
+
+    public long ManuscriptCountThisMonth { get; set; }
 
     public long ThoughtCountThisMonth { get; set; }
 

@@ -24,9 +24,10 @@ public class EfCorePostRepository : EfCoreRepository<DnhySpaceDbContext, Post, G
         PostType? type = null,
         DateTime? from = null,
         DateTime? to = null,
+        Guid? collectionId = null,
         CancellationToken cancellationToken = default)
     {
-        var query = await GetPublicQueryAsync(type, from, to, cancellationToken);
+        var query = await GetPublicQueryAsync(type, from, to, collectionId, cancellationToken);
 
         return await query
             .OrderByDescending(x => x.OccurredAt)
@@ -40,9 +41,10 @@ public class EfCorePostRepository : EfCoreRepository<DnhySpaceDbContext, Post, G
         PostType? type = null,
         DateTime? from = null,
         DateTime? to = null,
+        Guid? collectionId = null,
         CancellationToken cancellationToken = default)
     {
-        var query = await GetPublicQueryAsync(type, from, to, cancellationToken);
+        var query = await GetPublicQueryAsync(type, from, to, collectionId, cancellationToken);
         return await query.LongCountAsync(cancellationToken);
     }
 
@@ -63,9 +65,10 @@ public class EfCorePostRepository : EfCoreRepository<DnhySpaceDbContext, Post, G
         PostType? type = null,
         PostVisibility? visibility = null,
         bool? isArchived = null,
+        Guid? collectionId = null,
         CancellationToken cancellationToken = default)
     {
-        var query = await GetAdminQueryAsync(filter, type, visibility, isArchived, cancellationToken);
+        var query = await GetAdminQueryAsync(filter, type, visibility, isArchived, collectionId, cancellationToken);
 
         return await query
             .OrderByDescending(x => x.OccurredAt)
@@ -80,9 +83,10 @@ public class EfCorePostRepository : EfCoreRepository<DnhySpaceDbContext, Post, G
         PostType? type = null,
         PostVisibility? visibility = null,
         bool? isArchived = null,
+        Guid? collectionId = null,
         CancellationToken cancellationToken = default)
     {
-        var query = await GetAdminQueryAsync(filter, type, visibility, isArchived, cancellationToken);
+        var query = await GetAdminQueryAsync(filter, type, visibility, isArchived, collectionId, cancellationToken);
         return await query.LongCountAsync(cancellationToken);
     }
 
@@ -119,6 +123,7 @@ public class EfCorePostRepository : EfCoreRepository<DnhySpaceDbContext, Post, G
         PostType? type,
         DateTime? from,
         DateTime? to,
+        Guid? collectionId,
         CancellationToken cancellationToken)
     {
         var query = (await GetQueryableAsync())
@@ -140,6 +145,11 @@ public class EfCorePostRepository : EfCoreRepository<DnhySpaceDbContext, Post, G
             query = query.Where(x => x.OccurredAt <= to.Value);
         }
 
+        if (collectionId.HasValue)
+        {
+            query = query.Where(x => x.CollectionId == collectionId.Value);
+        }
+
         return query;
     }
 
@@ -148,6 +158,7 @@ public class EfCorePostRepository : EfCoreRepository<DnhySpaceDbContext, Post, G
         PostType? type,
         PostVisibility? visibility,
         bool? isArchived,
+        Guid? collectionId,
         CancellationToken cancellationToken)
     {
         var query = (await GetQueryableAsync()).AsNoTracking();
@@ -173,6 +184,11 @@ public class EfCorePostRepository : EfCoreRepository<DnhySpaceDbContext, Post, G
         if (isArchived.HasValue)
         {
             query = query.Where(x => x.IsArchived == isArchived.Value);
+        }
+
+        if (collectionId.HasValue)
+        {
+            query = query.Where(x => x.CollectionId == collectionId.Value);
         }
 
         return query;

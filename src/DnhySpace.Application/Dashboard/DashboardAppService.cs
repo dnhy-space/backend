@@ -41,7 +41,8 @@ public class DashboardAppService : DnhySpaceAppService, IDashboardAppService
 
         return new DashboardSummaryDto
         {
-            DiaryCountThisMonth = await _postRepository.GetCountAsync(PostType.Diary, monthStart),
+            NoteCountThisMonth = await _postRepository.GetCountAsync(PostType.Note, monthStart),
+            ManuscriptCountThisMonth = await _postRepository.GetCountAsync(PostType.Manuscript, monthStart),
             ThoughtCountThisMonth = await _postRepository.GetCountAsync(PostType.Thought, monthStart),
             PublicCount = await _postRepository.GetAdminCountAsync(visibility: PostVisibility.Public),
             PrivateCount = await _postRepository.GetAdminCountAsync(visibility: PostVisibility.Private),

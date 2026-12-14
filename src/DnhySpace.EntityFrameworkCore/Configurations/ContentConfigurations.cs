@@ -27,6 +27,28 @@ public class PostConfiguration : IEntityTypeConfiguration<Post>
 
         builder.HasIndex(x => new { x.IsArchived, x.Visibility, x.OccurredAt });
         builder.HasIndex(x => new { x.Type, x.OccurredAt });
+        builder.HasIndex(x => x.CollectionId);
+    }
+}
+
+public class PostCollectionConfiguration : IEntityTypeConfiguration<PostCollection>
+{
+    public void Configure(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<PostCollection> builder)
+    {
+        builder.ToTable(DnhySpaceConsts.DbTablePrefix + "PostCollections", DnhySpaceConsts.DbSchema);
+        builder.ConfigureByConvention();
+
+        builder.Property(x => x.Name)
+            .HasMaxLength(PostCollectionConsts.MaxNameLength)
+            .IsRequired();
+
+        builder.Property(x => x.Icon)
+            .HasMaxLength(PostCollectionConsts.MaxIconLength);
+
+        builder.Property(x => x.Description)
+            .HasMaxLength(PostCollectionConsts.MaxDescriptionLength);
+
+        builder.HasIndex(x => new { x.Kind, x.SortOrder });
     }
 }
 

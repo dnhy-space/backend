@@ -32,6 +32,7 @@ public class DnhySpaceDbContext :
 {
     /* Add DbSet properties for your Aggregate Roots / Entities here. */
     public DbSet<Post> Posts { get; set; }
+    public DbSet<PostCollection> PostCollections { get; set; }
     public DbSet<PostLike> PostLikes { get; set; }
     public DbSet<Comment> Comments { get; set; }
     public DbSet<ScheduleItem> ScheduleItems { get; set; }
@@ -89,6 +90,7 @@ public class DnhySpaceDbContext :
 
         /* 业务表 */
         builder.ApplyConfiguration(new PostConfiguration());
+        builder.ApplyConfiguration(new PostCollectionConfiguration());
         builder.ApplyConfiguration(new PostLikeConfiguration());
         builder.ApplyConfiguration(new CommentConfiguration());
         builder.ApplyConfiguration(new ScheduleItemConfiguration());

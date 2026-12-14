@@ -14,12 +14,14 @@ public interface IPostRepository : IRepository<Post, Guid>
         PostType? type = null,
         DateTime? from = null,
         DateTime? to = null,
+        Guid? collectionId = null,
         CancellationToken cancellationToken = default);
 
     Task<long> GetPublicCountAsync(
         PostType? type = null,
         DateTime? from = null,
         DateTime? to = null,
+        Guid? collectionId = null,
         CancellationToken cancellationToken = default);
 
     Task<Post?> FindPublicAsync(Guid id, CancellationToken cancellationToken = default);
@@ -31,6 +33,7 @@ public interface IPostRepository : IRepository<Post, Guid>
         PostType? type = null,
         PostVisibility? visibility = null,
         bool? isArchived = null,
+        Guid? collectionId = null,
         CancellationToken cancellationToken = default);
 
     Task<long> GetAdminCountAsync(
@@ -38,6 +41,7 @@ public interface IPostRepository : IRepository<Post, Guid>
         PostType? type = null,
         PostVisibility? visibility = null,
         bool? isArchived = null,
+        Guid? collectionId = null,
         CancellationToken cancellationToken = default);
 
     Task<long> GetCountAsync(

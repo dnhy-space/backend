@@ -6,13 +6,16 @@ using Volo.Abp.MultiTenancy;
 namespace DnhySpace.Posts;
 
 /// <summary>
-/// 一条随想或日记。
+/// 一条随想、手记或文稿。
 /// </summary>
 public class Post : FullAuditedAggregateRoot<Guid>, IMultiTenant
 {
     public Guid? TenantId { get; private set; }
 
     public PostType Type { get; private set; }
+
+    /// <summary>所属专栏（手记）或分类（文稿），随想为空。</summary>
+    public Guid? CollectionId { get; private set; }
 
     public string Title { get; private set; } = string.Empty;
 
@@ -72,6 +75,12 @@ public class Post : FullAuditedAggregateRoot<Guid>, IMultiTenant
     public Post SetType(PostType type)
     {
         Type = type;
+        return this;
+    }
+
+    public Post SetCollection(Guid? collectionId)
+    {
+        CollectionId = collectionId;
         return this;
     }
 
